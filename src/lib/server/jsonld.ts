@@ -117,7 +117,7 @@ export function getProjectJsonLd(metadata: MDXMetadata) {
 
 export function getVideoJsonLd(metadata: MDXMetadata) {
   const imageUrl = metadata.thumbnailPath
-    ? `${siteUrl}${metadata.thumbnailPath}`
+    ? `${siteUrl}${metadata.thumbnailPath.replace(/\.avif$/, ".webp")}`
     : `${siteUrl}/images/seo/og-image.webp`;
 
   const graph: Record<string, unknown>[] = [

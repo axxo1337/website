@@ -7,25 +7,14 @@ import { getBreadcrumbJsonLd } from "@/lib/server/jsonld";
 import fs from "fs";
 import path from "path";
 import { calculateReadingTime } from "@/lib/server/mdx";
+import { createPageMetadata } from "@/lib/server/metadata";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "References",
   description: "A curated collection of resources for learning game hacking, C++, data structures, Windows internals, and reverse engineering.",
-  alternates: {
-    canonical: "/references",
-  },
-  openGraph: {
-    title: "References - aXXo's website",
-    description: "A curated collection of resources for learning game hacking, C++, data structures, Windows internals, and reverse engineering.",
-    url: "/references",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "References - aXXo's website",
-    description: "A curated collection of resources for learning game hacking, C++, data structures, Windows internals, and reverse engineering.",
-  },
-};
+  path: "/references",
+});
 
 export default async function References() {
   const post = await import("@/app/references/references.mdx");
@@ -45,7 +34,7 @@ export default async function References() {
     <Main
       title="References"
       createdAt={new Date("2025-12-22")}
-      updatedAt={new Date("2026-08-14")}
+      updatedAt={new Date("2026-12-26")}
       readingTime={readingTime}
     >
       <JsonLd schema={breadcrumbs} />

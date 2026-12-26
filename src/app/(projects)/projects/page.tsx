@@ -5,25 +5,14 @@ import Project from "@/components/page/Projects/Project";
 import { getAllContentMetadata, getMostRecentUpdate } from "@/lib/server/mdx";
 import JsonLd from "@/components/ui/JsonLd";
 import { getBreadcrumbJsonLd } from "@/lib/server/jsonld";
+import { createPageMetadata } from "@/lib/server/metadata";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Projects",
   description: "A showcase of software engineering, reverse engineering, and cybersecurity projects by aXXo.",
-  alternates: {
-    canonical: "/projects",
-  },
-  openGraph: {
-    title: "Projects - aXXo's website",
-    description: "A showcase of software engineering, reverse engineering, and cybersecurity projects by aXXo.",
-    url: "/projects",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Projects - aXXo's website",
-    description: "A showcase of software engineering, reverse engineering, and cybersecurity projects by aXXo.",
-  },
-};
+  path: "/projects",
+});
 
 export default async function Projects() {
   const projects = await getAllContentMetadata("project");

@@ -5,29 +5,18 @@ import Video from "@/components/page/Videos/Video";
 import { getAllContentMetadata, getMostRecentUpdate } from "@/lib/server/mdx";
 import JsonLd from "@/components/ui/JsonLd";
 import { getBreadcrumbJsonLd } from "@/lib/server/jsonld";
+import { createPageMetadata } from "@/lib/server/metadata";
 import { Metadata } from "next";
 
 //
 // [SECTION] Defines
 //
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Videos",
   description: "A library of videos explaining computer science, reverse engineering, and low-level concepts by aXXo.",
-  alternates: {
-    canonical: "/videos",
-  },
-  openGraph: {
-    title: "Videos - aXXo's website",
-    description: "A library of videos explaining computer science, reverse engineering, and low-level concepts by aXXo.",
-    url: "/videos",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Videos - aXXo's website",
-    description: "A library of videos explaining computer science, reverse engineering, and low-level concepts by aXXo.",
-  },
-};
+  path: "/videos",
+});
 
 //
 // [SECTION] Content

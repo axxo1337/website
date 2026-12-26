@@ -1,34 +1,21 @@
 import Main from "@/components/layout/Main";
 import Section from "@/components/layout/Section";
+import { createPageMetadata } from "@/lib/server/metadata";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Privacy Policy",
   description:
     "Privacy policy for aXXo's website: a static site that sets no cookies, runs no tracking and collects no personal information.",
-  alternates: {
-    canonical: "/privacy",
-  },
-  openGraph: {
-    title: "Privacy Policy - aXXo's website",
-    description:
-      "Privacy policy for aXXo's website: a static site that sets no cookies, runs no tracking and collects no personal information.",
-    url: "/privacy",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Privacy Policy - aXXo's website",
-    description:
-      "Privacy policy for aXXo's website: a static site that sets no cookies, runs no tracking and collects no personal information.",
-  },
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
     <Main
       title="Privacy Policy"
       createdAt={new Date("2026-10-27")}
-      updatedAt={new Date("2026-10-27")}
+      updatedAt={new Date("2026-12-26")}
     >
       <Section title="The short version">
         <div className="flex flex-col gap-4 md:gap-6 font-medium">
