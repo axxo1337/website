@@ -10,8 +10,8 @@ import { getVideoJsonLd } from "@/lib/server/jsonld";
 import {
   contentExists,
   getAdjacentContent,
+  getAllContentMetadata,
   getContentMetadata,
-  getContentSlugs,
   MDXMetadata,
 } from "@/lib/server/mdx";
 import { Metadata } from "next";
@@ -22,8 +22,8 @@ import { notFound } from "next/navigation";
 //
 
 export async function generateStaticParams() {
-  const slugs = getContentSlugs("video");
-  return slugs.map((slug) => ({ slug }));
+  const videos = await getAllContentMetadata("video");
+  return videos.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -48,6 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: metadata.title,
     description: metadata.description,
     keywords: metadata.tags,
+    authors: [{ name: "aXXo" }],
     alternates: {
       canonical: `/video/${slug}`,
     },
@@ -93,7 +94,7 @@ export default async function VideoPage({ params }: Props) {
   const metadata: MDXMetadata = post.metadata;
   const contentMetadata = getContentMetadata("video", slug);
 
-  if (metadata.status === "DRAFT") {
+  if (metadata.status === "DRAFT" && process.env.NODE_ENV === "production") {
     notFound();
   }
 

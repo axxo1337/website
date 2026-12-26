@@ -84,7 +84,7 @@ export function parseImageAlt(alt: string): { text: string; align: string; width
   for (const part of parts.slice(1)) {
     if (["left", "center", "right"].includes(part)) {
       align = part;
-    } else if (/^\d/.test(part)) {
+    } else if (part === "auto" || /^\d/.test(part)) {
       width = part;
     } else if (part) {
       caption = part;
