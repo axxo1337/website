@@ -18,7 +18,7 @@ const bestCreationsKeys: { contentType: ContentType; slug: string }[] = [
   { contentType: "video", slug: "windows-internals-explained" },
   { contentType: "project", slug: "antidebug" },
   { contentType: "project", slug: "haxo-games" },
-  { contentType: "video", slug: "virtual-memory-explained" },
+  { contentType: "video", slug: "graphics-programming" },
 ];
 
 //
