@@ -3,7 +3,7 @@ export const metadata = {
   description:
     "A simple, but practical introduction to graphics programming with shaders and ray marching.",
   createdAt: "2026-11-11",
-  updatedAt: "2026-11-15",
+  updatedAt: "2026-12-26",
   youtubeId: null,
   thumbnailPath: "/images/thumbnails/graphics-programming.avif",
   animationPath: "/animations/graphics/data.lottie",
@@ -36,13 +36,13 @@ Although, obviously in more advanced cases, like that of a video game, this woul
 
 You may have noticed, but in this technique, every pixel is independent from one another. When some code has this property we call it [“embarrassingly parallel”](https://en.wikipedia.org/wiki/Embarrassingly_parallel).
 
-It’s a way of saying that we could very easily speed things up significantly by just divding the workload over as many threads as our central processing units (CPUs) can handle.
+It’s a way of saying that we could very easily speed things up significantly by just dividing the workload over as many threads as our central processing units (CPUs) can handle.
 
 The issue is that, our CPUs don’t have unlimited threads. The potential for improvement is a lot greater than what the amount of threads allows us.
 
 That’s why we invented a little something called graphical processing units, or GPUs.
 
-![A graphical processing unit|center|500px|NVDIA's RTX 5090 GPU; something you'll never afford](/images/documents/graphics-programming/gpu.avif)
+![A graphical processing unit|center|500px|NVIDIA's RTX 5090 GPU; something you'll never afford](/images/documents/graphics-programming/gpu.avif)
 
 They’re designed specifically for multi-threaded programming. On a GPU, you can realistically create the 2'073'600 threads required for a 1080p image, and they could each fill a pixel with a color.
 
