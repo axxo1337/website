@@ -39,7 +39,7 @@ export default function Callout({ children, type = "info" }: CalloutProps) {
       )}
     >
       <Icon style={{ color: iconColor }} className="shrink-0" size={20} />
-      <p className="leading-4.5">{children}</p>
+      <div className="leading-4.5 [&>p:first-child]:mt-0">{children}</div>
     </TexturedContainer>
   );
 }
