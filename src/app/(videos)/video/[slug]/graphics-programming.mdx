@@ -3,7 +3,7 @@ export const metadata = {
   description:
     "A simple, but practical introduction to graphics programming with shaders and ray marching.",
   createdAt: "2026-11-11",
-  updatedAt: "2026-11-15",
+  updatedAt: "2026-12-26",
   youtubeId: null,
   thumbnailPath: "/images/thumbnails/graphics-programming.avif",
   animationPath: "/animations/graphics/data.lottie",
@@ -25,10 +25,10 @@ Of course, you won't make a black hole like [the one shown above](https://www.sh
 So how is an image generated? If you wanted to generate one of the size of a traditional display, say 1920x1080, you’d need to color 2'073'600 pixels… That’s a lot! Of course, you could do so using a trusty for loop like this one:
 
 ```c++
-for(int x = 0; x < 1920; x++) {
-	for(int y = 0; y < 1080; y++) {
-		setPixelColor(x, y, color(x / 1920, y / 1080, 0));
-	}
+for(size_t x = 0; x < 1920; x++) {
+  for(size_t y = 0; y < 1080; y++) {
+    setPixelColor(x, y, color(x / 1920.f, y / 1080.f, 0));
+  }
 }
 ```
 
@@ -36,19 +36,19 @@ Although, obviously in more advanced cases, like that of a video game, this woul
 
 You may have noticed, but in this technique, every pixel is independent from one another. When some code has this property we call it [“embarrassingly parallel”](https://en.wikipedia.org/wiki/Embarrassingly_parallel).
 
-It’s a way of saying that we could very easily speed things up significantly by just divding the workload over as many threads as our central processing units (CPUs) can handle.
+It’s a way of saying that we could very easily speed things up significantly by just dividing the workload over as many threads as our central processing units (CPUs) can handle.
 
 The issue is that, our CPUs don’t have unlimited threads. The potential for improvement is a lot greater than what the amount of threads allows us.
 
-That’s why we invented a little something called graphical processing units, or GPUs.
+That’s why we invented a little something called graphics processing units, or GPUs.
 
-![A graphical processing unit|center|500px|NVDIA's RTX 5090 GPU; something you'll never afford](/images/documents/graphics-programming/gpu.avif)
+![A graphical processing unit|center|500px|NVIDIA's RTX 5090 GPU; something you'll never afford](/images/documents/graphics-programming/gpu.avif)
 
 They’re designed specifically for multi-threaded programming. On a GPU, you can realistically create the 2'073'600 threads required for a 1080p image, and they could each fill a pixel with a color.
 
 This design is called SIMD, short for [single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data). A single program is run for every pixel, and each one is given a different position as an argument.
 
-The single instruction, or the program which will be run for every pixel on your screen is called a shader. Shaders are the very foundation of graphics programming and are notoriously fast.
+The single instruction, or the program which will be run for every pixel on your screen is called a shader. Shaders are the very foundation of graphics programming and are known for being fast.
 
 In fact, the black hole shown at the beginning is a shader, albeit, a very complicated one.
 
@@ -109,9 +109,11 @@ Raymarching is based on signed distance fields, or SDFs for short, and an iterat
 
 Basically you give it a position and it returns how close it is to the border of that shape. This returned value is negative if the point is inside of the shape.
 
+Let’s write your first Signed Distance Function. We’ll start with 2D for simplicity.
+
 An SDF representing a circle looks like this:
 
-```c++
+```glsl
 float sdCircle(vec2 p, vec2 center, float radius) {
   return length(p - center) - radius;
 }
@@ -171,7 +173,7 @@ float d = sdCircle(uv, vec2(0), 0.3);
 
 To actually get rid of the stretch, we multiply the x component of the coordinate by the aspect ratio:
 
-```
+```glsl
 uv.x *= iResolution.x / iResolution.y;
 ```
 
@@ -183,7 +185,7 @@ To render a clearer one, you can simply check whether the output is positive:
 
 ```glsl
 vec3 col = vec3(0.0);
-if(d > 0.0) col = vec3(1.f);
+if(d > 0.0) col = vec3(1.0);
 
 // Output to screen
 fragColor = vec4(col, 1.0);
@@ -213,31 +215,27 @@ We’ll define the camera as a 3D vector with the position $(0; 1; 0)$. This way
 vec3 camera = vec3(0, 1.0, 0);
 ```
 
-For every pixel a ray will emerge from the center of the camera and go in their direction. Of course, you need to assign them a z value as well so they are launched towards the scene.
+For every pixel, we will create a point in space with the x and y coordinates of the given pixel, and include a z value so it projects onto the scene.
+
+The raymarching algorithm will start from the position of the camera, and march in the direction of the point we made.
 
 We call this z value the focal length. It essentially determines the angle at which our rays will hit the projection plane and thus, it determines the field of view.
 
-The greater this angle is, the more will be visible to the camera at any position. It can be calculated by dividing half of the height of projection plane by the tangent of half of the desired FOV angle:
+The greater the z value is, the smaller the angle will be. This would narrow the field of view and thus less would be visible to the camera.
+
+In order to calculate it, we first need to find what the height of the projection plane is. In this case, since our coordinate system spans from -0.5 to 0.5, it is 1.
+
+Afterwards, we must choose a desired FOV, say 100. And, using trigonometry, we can calculate the focal length by dividing half of the projection plane’s height by the tangent of half of the FOV angle.
+
+The reason we only need half of these values is because trigonometry deals with right-angle triangles. For simplicity, I’ll refer to the half height as the opposite side.
+
+The tangent of any angle returns the ratio of the opposite side divided by the adjacent side, which in this case is the focal length.
+
+Dividing the opposite by that ratio essentially flips it around and it becomes the focal length divided by the opposite. And now, the opposite cancels out and we end up with the focal length we were looking for.
 
 $$
-z = \frac{h}{2\tan\left(\frac{\theta}{2}\right)}
+z = \frac{0.5}{\tan\left(\frac{\theta}{2}\right)}
 $$
-
-Where $h$ is the height of the projection plane and $\theta$ is the desired FOV angle. In this case the height of the projection plane is two:
-
-$$
-z = \frac{2}{2\tan\left(\frac{\theta}{2}\right)}
-$$
-
-That makes sense since our coordinate space is mapped to be from -1 to 1 on both axes. The formula can thus be simplified as:
-
-$$
-z = \frac{1}{\tan\left(\frac{\theta}{2}\right)}
-$$
-
-In case you forgot your high school trigonometry, the tangent of an angle outputs the ratio of the opposite over the adjacent sides of a right-angle triangle.
-
-In this case, the right angle triangle is formed by half of the desired FOV angle. The opposite side is thus half of the projection plane’s height, and thus by dividing it by the tangent we are essentially isolating the adjacent side which is the required distance.
 
 [ADD AN ILLUSTRATION HERE]
 
@@ -252,7 +250,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   // ...
 
   vec3 camera = vec3(0, 1.0, 0);
-  vec3 rayDirection = normalize(vec3(uv.x, uv.y, 1.0 / tan(radians(FOV) * 0.5)));
+  vec3 rayDirection = normalize(vec3(uv.x, uv.y, 0.5 / tan(radians(FOV) * 0.5)));
 
   // ...
 }
@@ -260,27 +258,137 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
 When working with shaders, so you can find and tweak important values easily, you usually put them into a macro like I just did for the FOV. Since the tangent function requires radians, the FOV is converted before being input.
 
-You have to normalize the ray's direction vector. This is because we only care about the direction it represents.
+We have to normalize the ray's direction vector. This is because we only care about the direction it represents.
+
+Say we didn’t normalize our rays and shot one horizontally, when performing the raymarching algorithm (which we’ll explore soon), if for example the ray were longer than 1, we’d risk overshooting into the object we’re marching.
 
 To understand why the z value really matters to the FOV, you can conceive it as the distance of the projection plane from the camera. The farther it is, the smaller the angle between the center of the camera and the point at which they intersect with the projection plane according to the target pixel will be.
 
-When shooting the rays into space, you now need to know where they hit geometry. The way raymarching works is by checking the distance from where the ray is to the geometry, then march in the same direction by this distance.
+But how does raymarching actually work? Say we shot a ray towards an object. We will have to take a step, and right now we don’t know how long this step will be, so we will calculate it.
 
-At some point, either the ray will be very close to the surface of the geometry, or it will will reach a well-defined maximum distance or amount of steps. In both cases the marching will stop.
+The way we do so is by measuring the distance from the point that was last marched to, and the nearest object, and then march in the same direction by this distance.
+
+At some point, either the ray will be very close to the surface of the geometry, or it will reach a well-defined maximum distance or amount of steps. In both cases, the marching will stop.
 
 This means the algorithm will be slowest for rays that are around close corners, because it will have to take more steps.
 
-So how do you actually combine objects into a scene? This is where the min() function comes in, to know how far from the geometry we are.
+To put this into code, we can make a function called `rayMarch` and make it return the distance it marched as a float variable.
 
-Check all distances, get the minimum one, then advance the ray by this distance. Once the minimum of the distance is 0, we know we hit something and we can exit the loop.
+```glsl
+float rayMarch(vec3 origin, vec3 rayDirection) {
+  float distanceMarched = 0.0;
+  return distanceMarched;
+}
+```
 
-The resulting image looks flat though. That's because it has no lighting.
+Before writing the implementation though, we’ll define the following macros:
+
+```glsl
+#define MAX_STEPS 100
+#define MAX_DISTANCE 100.0
+#define DISTANCE_EPSILON 0.01
+// ...
+```
+
+`MAX_STEPS` will limit the amount of steps the algorithm is allowed to take for any particular ray, `MAX_DISTANCE` will set a maximum distance the rays can reach, and `DISTANCE_EPSILON` will set the precision of the algorithm. Basically at how close to the edge of an object a ray should be considered as a hit and return the total marched distance.
+
+The marching is as simple as making a for loop:
+
+```glsl
+for (int i = 0; i < MAX_STEPS; i++) {
+  vec3 point = origin + rayDirection * distanceMarched;
+  float distance = getDistance(point);
+  distanceMarched += distance;
+
+  if (distanceMarched >= MAX_DISTANCE || distance <= DISTANCE_EPSILON) break;
+}
+```
+
+We set the maximum number of iterations to `MAX_STEPS`, calculate a point by adding the total distance marched multiplied by the directional ray to the position of the camera, aka the origin.
+
+Then we get the distance between the point and the closest geometry using the `getDistance` function. We’ll get to it shortly.
+
+Afterwards, we compound the found distance to the total distance marched.
+
+And finally, before letting the loop iterate, we verify that the total distance and distance do not exceed the limits we set.
+
+The 3D shape we’ll draw is a sphere. Its SDF is not very different from that of the circle we defined earlier:
+
+```glsl
+float sdSphere(vec3 point, vec3 position, float radius) {
+  return length(point - position) - radius;
+}
+```
+
+In the function `getDistance`, we can call it with the arguments we want:
+
+```glsl
+float getDistance(vec3 point) {
+  return sdSphere(point, vec3(0, 1.0, 5.0), 2.0);
+}
+```
+
+Back into the main function, we’ll invoke the ray marching algorithm:
+
+```glsl
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  // ...
+  float distance = rayMarch(camera, rayDirection);
+
+  if (distance >= MAX_DISTANCE) {
+    fragColor = vec4(0, 0, 0, 1.0);
+    return;
+  }
+
+  fragColor = vec4(0.2, 0.5, 1.0, 1.0);
+}
+```
+
+If the distance returned is greater or equal to the maximum distance we set, then we know the ray never hit any geometry and set the pixel color to black.
+
+Otherwise, we apply the color we want. I choose a blue-ish color.
+
+[ADD IMAGE HERE]
+
+The result still looks like a circle. That’s because we haven’t added lighting yet.
+
+Before we get there, how can we draw more than one object at once? To do so, we can go back to the `getDistance` function, wrap our returned sphere SDF with a `min` function, and provide as a second argument any SDF we wish.
+
+```glsl
+float getDistance(vec3 point) {
+  return min(sdSphere(point, vec3(0, 1.0, 5.0), 2.0), /* OTHER SDF HERE */);
+}
+```
+
+The `min` function simply returns the smallest of the two values we provide it. So between the two SDFs we calculate, it will return the shortest distance.
+
+Let’s make a plane SDF like so:
+
+```glsl
+float sdPlane(vec3 point, float yPosition) {
+  return point.y - yPosition;
+}
+```
+
+I’ll place it a bit under the sphere:
+
+```glsl
+float getDistance(vec3 point) {
+  return min(sdSphere(point, vec3(0, 1.0, 5.0), 2.0), sdPlane(point, -2.0));
+}
+```
+
+Again, without lighting this looks nothing like it should.
+
+[ADD IMAGE HERE]
 
 #### Adding Lighting
 
-In order to add lighting, we have to find the normal of the geometry at each point we get so we can then compute the direction at which a light source hits the surface.
+In order to add lighting, we can use a technique called diffused lighting.
 
-This will allow us to decide what influence the light has on these points.
+It works by creating a directional light-source, taking the dot product of the normal at every point on the visible geometry and the light’s direction vector, and using the result to dim or brighten the pixels.
+
+The more a surface will be perpendicular to the light ray, the more the light will have an effect on it. For example, a parallel surface would not be hit by any of the light and thus would be fully dark.
 
 ##### Finding the Normal
 
@@ -311,9 +419,7 @@ vec3 calculateNormal(vec3 point) {
 // ...
 ```
 
-This process results in the normal because the epsilon used is so small that the slope basically gives the direction of the normal.
-
-The code you see uses a neat feature of GLSL by turning our epsilon value into a 2D vector. Basically, this allows us to temporarily turn the value into a 3D vector for which we decide in which component the epsilon value is placed while keeping the others 0.
+This is the resulting code. It uses a neat feature of GLSL by turning our epsilon value into a 2D vector. Basically, this allows us to temporarily turn the value into a 3D vector for which we decide in which component the epsilon value is placed while keeping the others 0.
 
 Now when adding it to a point we can specifically target the slope to compute.
 
@@ -343,19 +449,50 @@ $$
 
 Where $\vec{a}$ and $\vec{b}$ are the two vectors involved and $\theta$ is the angle between them.
 
-[ADD CODE SNIPPET HERE]
+```glsl
+float calculateLight(vec3 point) {
+  vec3 lightPosition = vec3(0, 2, 1.2);
+  return max(0.0, dot(calculateNormal(point), normalize(lightPosition - point)));
+}
+```
 
-Since we don’t care about a negative dot product, we apply $\min$ to limit the output to hold a lower bound of 0.
+Since we don’t care about a negative dot product, we apply $\max$ to limit the output to hold a lower bound of 0.
 
-#### Conlusion
+```glsl
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  vec2 uv = fragCoord / iResolution.xy - 0.5;
+  uv.x *= iResolution.x / iResolution.y;
 
-Although this video focused on ray marching, there exist other techniques such as ray casting. It’s basically a less general and faster version of raymarching.
+  vec3 camera = vec3(0, 1, 0);
+  vec3 rayDirection = normalize(vec3(uv.x, uv.y, 0.5 / (tan(radians(FOV) * 0.5))));
+  float distance = rayMarch(camera, rayDirection);
 
-Each technique has its own advantages and use cases.
+  if (distance >= MAX_DISTANCE) {
+    fragColor = vec4(0, 0, 0, 1.0);
+    return;
+  }
 
-[ADD HOMEWORK HERE]
+  vec3 point = camera + rayDirection * distance;
+  float light = calculateLight(point);
+  fragColor = vec4(light * 0.5, light * 0.5, light * 0.8, 1.0);
+}
+```
 
-You can find the solution into a Github gist linked into the description, and if you’d like a video explanation of it, then consider becoming a member of the channel as you’ll find it there.
+Finally, we call the calculate light function from main and use the value it returns to set the color we want to display.
+
+Here’s the final result:
+
+[ADD IMAGE HERE]
+
+#### Conclusion
+
+Although this video was centered on ray marching, there exist other techniques such as ray casting and ray tracing. Each has its own advantages and use cases.
+
+Before I let you go, here’s an exercise you can try on your own.
+
+Try to recreate the marching we’ve made today on your own. You can re-watch this video if you need help, but avoid simply copying the code I’ve shown. Really attempt to build from your understanding of the process.
+
+You can find the entire code into a Github gist linked in the description.
 
 With all of this aside, never give up on learning, and I will see you in the next one!
 

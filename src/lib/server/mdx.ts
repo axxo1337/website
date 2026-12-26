@@ -66,15 +66,22 @@ export function parseMetadata(content: string): Partial<MDXMetadata> {
       result[key] = true;
     } else if (valStr === "false") {
       result[key] = false;
+    } else if (valStr.startsWith('"') && valStr.endsWith('"')) {
+      try {
+        result[key] = JSON.parse(valStr);
+      } catch {
+        result[key] = valStr.slice(1, -1);
+      }
     } else if (
-      (valStr.startsWith('"') && valStr.endsWith('"')) ||
       (valStr.startsWith("'") && valStr.endsWith("'")) ||
       (valStr.startsWith("`") && valStr.endsWith("`"))
     ) {
-      result[key] = valStr.slice(1, -1);
+      result[key] = valStr.slice(1, -1).replace(/\\(['"`\\])/g, "$1");
     } else if (valStr.startsWith("[") && valStr.endsWith("]")) {
       try {
-        const jsonArrStr = valStr.replace(/'((?:[^'\\]|\\.)*)'/g, '"$1"');
+        const jsonArrStr = valStr
+          .replace(/'((?:[^'\\]|\\.)*)'/g, '"$1"')
+          .replace(/,\s*\]/g, "]");
         result[key] = JSON.parse(jsonArrStr);
       } catch {
         result[key] = [];
@@ -163,6 +170,10 @@ export async function getAdjacentContent(
   const sorted = await getAllContentMetadata(contentType);
 
   const currentIndex = sorted.findIndex((item) => item.slug === currentSlug);
+
+  if (currentIndex === -1) {
+    return { prev: null, next: null };
+  }
 
   return {
     prev: currentIndex < sorted.length - 1 ? sorted[currentIndex + 1] : null,

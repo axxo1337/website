@@ -1,36 +1,34 @@
 import Main from "@/components/layout/Main";
 import Section from "@/components/layout/Section";
+import { createPageMetadata } from "@/lib/server/metadata";
+import { getYear } from "date-fns";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "License",
   description: "License terms for aXXo's website content under Creative Commons CC BY-NC-SA 4.0.",
-  alternates: {
-    canonical: "/license",
-  },
-  openGraph: {
-    title: "License - aXXo's website",
-    description: "License terms for aXXo's website content under Creative Commons CC BY-NC-SA 4.0.",
-    url: "/license",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "License - aXXo's website",
-    description: "License terms for aXXo's website content under Creative Commons CC BY-NC-SA 4.0.",
-  },
-};
+  path: "/license",
+});
 
 export default function LicensePage() {
   return (
-    <Main title="License" createdAt={new Date("2025-06-21")} updatedAt={new Date("2026-08-14")}>
+    <Main title="License" createdAt={new Date("2025-06-21")} updatedAt={new Date("2026-12-26")}>
       <Section title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International">
         <div className="flex flex-col gap-4 md:gap-6 font-medium">
-          <p>Copyright (C) 2026 axxo1337</p>
+          <p>Copyright (C) {getYear(new Date())} axxo1337</p>
 
           <p>
             This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License. To
-            view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/ or send a letter to Creative
-            Commons, PO Box 1866, Mountain View, CA 94042, USA.
+            view a copy of this license, visit{" "}
+            <a
+              href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+              className="inline-anchor"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              https://creativecommons.org/licenses/by-nc-sa/4.0/
+            </a>{" "}
+            or send a letter to Creative Commons, PO Box 1866, Mountain View, CA 94042, USA.
           </p>
 
           <hr />

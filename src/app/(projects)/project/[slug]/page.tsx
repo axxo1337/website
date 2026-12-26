@@ -1,26 +1,24 @@
 import Main from "@/components/layout/Main";
 import Section from "@/components/layout/Section";
+import ProjectMedia from "@/components/page/Projects/ProjectMedia";
 import SubscribeCTA from "@/components/page/Videos/SubscribeCTA";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import ContentNavigation from "@/components/ui/ContentNavigation";
 import PostStatusIndicator from "@/components/ui/PostStatusIndicator";
 import TableOfContents from "@/components/ui/TableOfContents";
 import JsonLd from "@/components/ui/JsonLd";
 import { getProjectJsonLd } from "@/lib/server/jsonld";
-import { contentExists, getAdjacentContent, getContentMetadata, getContentSlugs, MDXMetadata } from "@/lib/server/mdx";
+import { contentExists, getAdjacentContent, getAllContentMetadata, getContentMetadata, MDXMetadata } from "@/lib/server/mdx";
 import { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import TexturedContainer from "@/components/ui/TexturedContainer";
-import LottiePlayer from "@/components/ui/LottiePlayer";
 
 //
 // [SECTION] Content
 //
 
 export async function generateStaticParams() {
-  const slugs = getContentSlugs("project");
-  return slugs.map((slug) => ({ slug }));
+  const projects = await getAllContentMetadata("project");
+  return projects.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -104,51 +102,14 @@ export default async function ProjectPage({ params }: Props) {
       <JsonLd schema={getProjectJsonLd({ ...metadata, slug })} />
       <PostStatusIndicator status={metadata.status} />
       <TexturedContainer className="mt-8 md:mt-14 overflow-hidden">
-        {metadata.animationPath ? (
-          <AspectRatio
-            ratio={16 / 9}
-            className="relative bg-black"
-            style={{ backgroundColor: metadata.animationBackgroundColor || undefined }}
-          >
-            <LottiePlayer
-              src={metadata.animationPath}
-              previewAlt={`${metadata.title} animation preview`}
-              autoplay
-              loop
-              containerClassName="absolute inset-0 w-full h-full z-10"
-            />
-            {metadata.animationPreview && (
-              <Image
-                alt={`${metadata.title} animation preview`}
-                width={960}
-                height={540}
-                className="absolute z-5"
-                src={metadata.animationPreview}
-                priority
-              />
-            )}
-            {metadata.animationBackground && (
-              <Image
-                alt={`${metadata.title} animation background`}
-                width={960}
-                height={540}
-                className="absolute"
-                src={metadata.animationBackground}
-                priority
-              />
-            )}
-          </AspectRatio>
-        ) : metadata.thumbnailPath ? (
-          <AspectRatio ratio={16 / 9}>
-            <Image alt={`${metadata.title} cover image`} className="object-cover" src={metadata.thumbnailPath} fill priority />
-          </AspectRatio>
-        ) : (
-          <AspectRatio ratio={16 / 9} className="bg-black relative">
-            <span className="absolute left-1/2 top-1/2 -translate-1/2 font-medium text-xl sm:text-2xl text-center">
-              This project has no thumbnail yet.
-            </span>
-          </AspectRatio>
-        )}
+        <ProjectMedia
+          title={metadata.title}
+          animationPath={metadata.animationPath}
+          animationPreview={metadata.animationPreview}
+          animationBackground={metadata.animationBackground}
+          animationBackgroundColor={metadata.animationBackgroundColor}
+          thumbnailPath={metadata.thumbnailPath}
+        />
       </TexturedContainer>
       <Section subtitle="What's this project about?" title="Overview">
         <div>

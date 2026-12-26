@@ -58,7 +58,7 @@ function Policy() {
       <p>
         I have to be intellectually honest. I am as guilty as you. I do use LLMs
         in my daily life for: learning, research (with due diligence),
-        correcting (spelling etc), and, in some case, coding.
+        correcting (spelling etc), and, in some cases, coding.
       </p>
 
       <p>
@@ -112,16 +112,25 @@ export default function NoAi() {
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const handleDismiss = () => {
-    localStorage.setItem("hideNoAiMessage", "true");
+    try {
+      localStorage.setItem("hideNoAiMessage", "true");
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
     setHide(true);
     setOpen(false);
     setRevealed(false);
   };
 
   useEffect(() => {
-    requestAnimationFrame(() => {
-      setHide(localStorage.getItem("hideNoAiMessage") !== null);
+    const frameId = requestAnimationFrame(() => {
+      try {
+        setHide(localStorage.getItem("hideNoAiMessage") !== null);
+      } catch {
+        setHide(false);
+      }
     });
+    return () => cancelAnimationFrame(frameId);
   }, []);
 
   useEffect(() => {
@@ -142,9 +151,11 @@ export default function NoAi() {
     return (
       <Dialog open={isOpen && !hide} onOpenChange={setOpen}>
         <DialogTrigger
+          tabIndex={hide ? -1 : undefined}
+          aria-hidden={hide || undefined}
           className={cn(
-            "cursor-pointer fixed z-20 bottom-10 -right-20 md:-bottom-10 md:-right-10 scale-70 md:scale-100 -rotate-20 drop-shadow-2xl group brightness-30 hover:brightness-100 hover:bottom-12 md:hover:-bottom-6 hover:-right-16 md:hover:-right-6 transition-all duration-300 ease-in-out",
-            isOpen && "bottom-12 -right-16 md:-bottom-6 md:-right-6",
+            "cursor-pointer fixed z-20 bottom-24 -right-20 md:-bottom-10 md:-right-10 scale-70 md:scale-100 -rotate-20 drop-shadow-2xl group brightness-30 hover:brightness-100 hover:bottom-26 md:hover:-bottom-6 hover:-right-16 md:hover:-right-6 transition-all duration-300 ease-in-out",
+            isOpen && "bottom-26 -right-16 md:-bottom-6 md:-right-6",
             hide &&
               "opacity-0 pointer-events-none select-none -bottom-13! -right-13!",
           )}
@@ -195,13 +206,15 @@ export default function NoAi() {
     >
       <DrawerTrigger
         ref={triggerRef}
+        tabIndex={hide ? -1 : undefined}
+        aria-hidden={hide || undefined}
         className={cn(
-          "cursor-pointer fixed z-20 bottom-10 -right-20 md:-bottom-10 md:-right-10 scale-70 md:scale-100 -rotate-20 drop-shadow-2xl group brightness-40 transition-all duration-300 ease-in-out",
+          "cursor-pointer fixed z-20 bottom-24 -right-20 md:-bottom-10 md:-right-10 scale-70 md:scale-100 -rotate-20 drop-shadow-2xl group brightness-40 transition-all duration-300 ease-in-out",
           !revealed && "-right-28",
-          isOpen && "bottom-12 -right-16 md:-bottom-6 md:-right-6",
+          isOpen && "bottom-26 -right-16 md:-bottom-6 md:-right-6",
           revealed && "brightness-100",
           hide &&
-            "opacity-0 pointer-events-none select-none bottom-10 -right-30",
+            "opacity-0 pointer-events-none select-none bottom-24 -right-30",
         )}
       >
         <span

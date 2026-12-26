@@ -1,10 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback } from "react";
 import { cn } from "@/lib/client/utils";
 import wasmUrl from "@lottiefiles/dotlottie-web/dotlottie-player.wasm";
-import type { DotLottie, DotLottieReactProps } from "@lottiefiles/dotlottie-react";
+import type { DotLottieReactProps } from "@lottiefiles/dotlottie-react";
 
 //
 // [SECTION] Content
@@ -29,26 +28,17 @@ export default function LottiePlayer({
   dotLottieRefCallback,
   ...props
 }: LottiePlayerProps) {
-  const handleDotLottieRef = useCallback(
-    (dotLottie: DotLottie | null) => {
-      dotLottieRefCallback?.(dotLottie);
-      if (!dotLottie) return;
-      if (!dotLottie.isLoaded) {
-        const onLoad = () => {
-          dotLottie.removeEventListener("load", onLoad);
-        };
-        dotLottie.addEventListener("load", onLoad);
-      }
-    },
-    [dotLottieRefCallback],
-  );
-
   return (
-    <div className={cn("relative flex items-center justify-center", containerClassName)}>
+    <div
+      role="img"
+      aria-label={previewAlt}
+      className={cn("relative flex items-center justify-center", containerClassName)}
+    >
       <DotLottieReact
         autoplay={autoplay}
         loop={loop}
-        dotLottieRefCallback={handleDotLottieRef}
+        style={style}
+        dotLottieRefCallback={dotLottieRefCallback}
         className={cn("w-full h-full object-contain", className)}
         {...props}
       />

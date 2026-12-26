@@ -1,9 +1,8 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 import Image from "next/image";
 import LottiePlayer from "@/components/ui/LottiePlayer";
-import { cn } from "@/lib/client/utils";
 import type { DotLottie } from "@lottiefiles/dotlottie-react";
 
 //
@@ -20,6 +19,19 @@ export default function ContentCardThumbnail({
   fallbackText,
 }: ContentCardThumbnailProps) {
   const [isAnimationLoaded, setIsAnimationLoaded] = useState(false);
+
+  const handleDotLottieRef = useCallback((dotLottie: DotLottie | null) => {
+    if (!dotLottie) return;
+    if (dotLottie.isLoaded) {
+      setIsAnimationLoaded(true);
+    } else {
+      const onLoad = () => {
+        setIsAnimationLoaded(true);
+        dotLottie.removeEventListener("load", onLoad);
+      };
+      dotLottie.addEventListener("load", onLoad);
+    }
+  }, []);
 
   const hasAnimationBg = Boolean(animationBackground && animationPath);
   const hasAnimationPreview = Boolean(animationPreview && animationPath);
@@ -55,23 +67,30 @@ export default function ContentCardThumbnail({
             previewAlt={`${title} animation preview`}
             autoplay
             loop
-            dotLottieRefCallback={(dotLottie: DotLottie | null) => {
-              if (!dotLottie) return;
-              if (dotLottie.isLoaded) {
-                setIsAnimationLoaded(true);
-              } else {
-                dotLottie.addEventListener("load", () => setIsAnimationLoaded(true));
-              }
-            }}
+            dotLottieRefCallback={handleDotLottieRef}
             containerClassName="absolute inset-0 w-full h-full z-10"
           />
 
           {!isAnimationLoaded && animationPreview && (
-            <Image alt="preview" width={960} height={540} className="absolute z-5" src={animationPreview} />
+            <Image
+              alt=""
+              aria-hidden="true"
+              width={960}
+              height={540}
+              className="absolute z-5"
+              src={animationPreview}
+            />
           )}
 
           {animationBackground && (
-            <Image alt="preview" width={960} height={540} className="absolute" src={animationBackground} />
+            <Image
+              alt=""
+              aria-hidden="true"
+              width={960}
+              height={540}
+              className="absolute"
+              src={animationBackground}
+            />
           )}
         </div>
       )}

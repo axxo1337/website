@@ -15,8 +15,8 @@ This is my personal portfolio website. I've always wanted a sort of portfolio we
 - [KaTeX](https://katex.org/) (Math rendering)
 - [Conventional Commits](https://www.conventionalcommits.org/) (Commit message specification)
 - [Bun](https://bun.sh/) (Package manager)
-- [Vercel](https://vercel.com/) (Deployment)
+- [Cloudflare Pages](https://pages.cloudflare.com/) (Deployment)
 
 ### Build guide
 
-In order to build the project you must have [Bun](https://bun.sh/) installed. That's it. Run `bun install` followed by `bun run build` and you should end up with a production build in the `.next/` directory. There is a git hook script that automatically updates the "Updated At" dates throughout the project based on the files you're committing.
+In order to build the project you must have [Bun](https://bun.sh/) installed. That's it. Run `bun install` followed by `bun run build` and you should end up with a static production build in the `out/` directory. There is a git hook script that automatically updates the "Updated At" dates throughout the project based on the files you're committing.

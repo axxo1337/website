@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/client/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useState } from "react";
 import { Heading } from "./index";
 
@@ -60,29 +61,31 @@ export default function TableOfContentsDesktop({
             : "opacity-0 scale-95 pointer-events-none"
         )}
       >
-        <ul className="flex flex-col text-xs">
-          {headings.map((heading) => (
-            <li key={heading.id}>
-              <a
-                href={`#${heading.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo(heading.id);
-                }}
-                className={cn(
-                  "block transition-colors truncate rounded-md px-2.5 py-1.5 hover:bg-white/10",
-                  heading.level === 3 && "pl-5",
-                  heading.level >= 4 && "pl-8",
-                  activeId === heading.id
-                    ? "text-white font-medium"
-                    : "text-white/50"
-                )}
-              >
-                {heading.text}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ScrollArea className="flex flex-col max-h-[70vh] [&_[data-slot=scroll-area-viewport]]:max-h-[70vh] **:data-[slot=scroll-area-thumb]:bg-white/20">
+          <ul className="flex flex-col text-xs">
+            {headings.map((heading) => (
+              <li key={heading.id}>
+                <a
+                  href={`#${heading.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo(heading.id);
+                  }}
+                  className={cn(
+                    "block transition-colors truncate rounded-md px-2.5 py-1.5 hover:bg-white/10",
+                    heading.level === 3 && "pl-5",
+                    heading.level >= 4 && "pl-8",
+                    activeId === heading.id
+                      ? "text-white font-medium"
+                      : "text-white/50"
+                  )}
+                >
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </ScrollArea>
       </nav>
     </div>
   );

@@ -57,7 +57,11 @@ export default function Work({
       status={status}
       categories={categories}
       typeBadge={workTypesEntry}
-      fallbackText="This project has no thumbnail yet."
+      fallbackText={
+        type === "video"
+          ? "This video has no thumbnail yet."
+          : "This project has no thumbnail yet."
+      }
     />
   );
 }

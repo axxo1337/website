@@ -27,7 +27,7 @@ export default function HighlightedCode({
           type="button"
           onClick={() => copyToClipboard(rawCode)}
           aria-label={copyLabel}
-          className="opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer p-1 bg-transparent hover:bg-white/15 rounded-sm focus:opacity-100 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+          className="md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer p-1 bg-transparent hover:bg-white/15 rounded-sm focus:opacity-100 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
         >
           {isCopied ? <Check size={12} /> : <Copy size={12} />}
         </button>

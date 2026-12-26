@@ -7,6 +7,7 @@ import ImageViewer from "@/components/ui/ImageViewer";
 import LottiePlayer from "@/components/ui/LottiePlayer";
 import TexturedContainer from "@/components/ui/TexturedContainer";
 import { getContentMetadata, ContentType } from "@/lib/server/mdx";
+import Image from "next/image";
 import Link from "next/link";
 
 //
@@ -83,7 +84,7 @@ export default async function Home() {
     <Main
       title="About me"
       createdAt={new Date("2025-12-19")}
-      updatedAt={new Date("2026-11-13")}
+      updatedAt={new Date("2026-12-26")}
     >
       <TexturedContainer className="mt-5 md:mt-6">
         <AspectRatio ratio={960 / 224} className="relative">
@@ -206,11 +207,11 @@ export default async function Home() {
                 src="/images/vex.png"
                 alt="Vex 2023 competition robot"
               >
-                <img
+                <Image
                   src="/images/vex.png"
                   alt="Vex 2023 competition robot"
-                  loading="lazy"
-                  decoding="async"
+                  width={420}
+                  height={455}
                   className="rounded-lg h-auto w-76"
                 />
               </ImageViewer>
@@ -222,12 +223,12 @@ export default async function Home() {
           <div className="w-full h-full flex flex-col items-center">
             <TexturedContainer className="w-full h-[329.33px] bg-[#171717] flex items-center justify-center">
               <ImageViewer src="/images/frc.webp" alt="FRC shooter robot">
-                <img
+                <Image
                   src="/images/frc.webp"
                   alt="FRC shooter robot"
-                  loading="lazy"
-                  decoding="async"
-                  className="rounded-lg max-h-[300px]"
+                  width={1532}
+                  height={2036}
+                  className="rounded-lg max-h-[300px] w-auto"
                 />
               </ImageViewer>
             </TexturedContainer>

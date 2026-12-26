@@ -10,6 +10,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Heading } from "./index";
 
 //
@@ -53,10 +54,11 @@ export default function TableOfContentsMobile({
           <DrawerHeader>
             <DrawerTitle>Table of Contents</DrawerTitle>
           </DrawerHeader>
-          <nav ref={navRef} className="px-4 pb-6 overflow-y-auto">
-            <ul className="flex flex-col text-sm">
-              {headings.map((heading) => (
-                <li key={heading.id}>
+          <nav ref={navRef} className="px-4 pb-6">
+            <ScrollArea className="flex flex-col max-h-[60vh] [&_[data-slot=scroll-area-viewport]]:max-h-[60vh] **:data-[slot=scroll-area-thumb]:bg-white/20">
+              <ul className="flex flex-col text-sm">
+                {headings.map((heading) => (
+                  <li key={heading.id}>
                     <a
                       href={`#${heading.id}`}
                       data-active={activeId === heading.id || undefined}
@@ -76,9 +78,10 @@ export default function TableOfContentsMobile({
                     >
                       {heading.text}
                     </a>
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            </ScrollArea>
           </nav>
         </DrawerContent>
       </Drawer>

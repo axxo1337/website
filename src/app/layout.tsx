@@ -6,6 +6,7 @@ import NoAi from "@/components/layout/NoAi";
 import { Toaster } from "@/components/ui/sonner";
 import JsonLd from "@/components/ui/JsonLd";
 import { getRootJsonLd } from "@/lib/server/jsonld";
+import { defaultOgImage, siteUrl } from "@/lib/server/metadata";
 import "./globals.css";
 import Image from "next/image";
 
@@ -19,8 +20,6 @@ const roboto = Roboto({
   subsets: ["latin"],
   display: "swap",
 });
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://axxowastaken.me";
 
 export const viewport: Viewport = {
   themeColor: "#0c0c0c",
@@ -80,7 +79,7 @@ export const metadata: Metadata = {
     title: "aXXo's website",
     description:
       "Charles (aXXo) — Computer science, cybersecurity, and software engineering projects.",
-    images: ["/images/seo/og-image.webp"],
+    images: [defaultOgImage.url],
     creator: "@axxo1337",
   },
   openGraph: {
@@ -90,15 +89,7 @@ export const metadata: Metadata = {
     title: "aXXo's website",
     description:
       "Charles (aXXo) — Computer science, cybersecurity, and software engineering projects and tutorials.",
-    images: [
-      {
-        url: "/images/seo/og-image.webp",
-        width: 1200,
-        height: 630,
-        alt: "aXXo's website banner",
-        type: "image/webp",
-      },
-    ],
+    images: [defaultOgImage],
     locale: "en_US",
   },
 };
@@ -113,10 +104,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${roboto.variable} antialiased flex flex-col items-center overflow-x-hidden relative min-h-screen before:content-[''] before:fixed before:inset-0 before:-z-50 before:bg-center before:bg-cover before:bg-no-repeat before:pointer-events-none`}
-      >
+    <html lang="en" className={roboto.variable}>
+      <body className="antialiased flex flex-col items-center overflow-x-hidden relative min-h-screen">
         <JsonLd schema={getRootJsonLd()} />
         <div className="px-2.5 md:px-5 lg:px-0 max-w-240 w-full">
           <Header />
